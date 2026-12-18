@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learndoot.local/schemas/events/envelope.v1.json",
+  "title": "Domain event envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "event_type",
+    "event_version",
+    "occurred_at",
+    "producer",
+    "correlation_id",
+    "causation_id",
+    "tenant_id",
+    "actor_user_id",
+    "data"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "event_type": { "type": "string", "pattern": "^[a-z]+\\.[a-z_]+$" },
+    "event_version": { "type": "integer", "minimum": 1 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "producer": { "type": "string", "pattern": "^[a-z]+-service$" },
+    "correlation_id": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "causation_id": { "type": ["string", "null"], "format": "uuid" },
+    "tenant_id": { "type": ["string", "null"], "format": "uuid" },
+    "actor_user_id": { "type": ["string", "null"], "format": "uuid" },
+    "data": { "type": "object" }
+  }
+}
