@@ -10,3 +10,6 @@ urlpatterns = [
     path("readyz", readiness, name="readyz"),
     path(f"{API_PREFIX}openapi/", SpectacularAPIView.as_view(), name="openapi-schema"),
 ]
+
+handler404 = "common.exceptions.handler404"
+handler500 = "common.exceptions.handler500"
