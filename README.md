@@ -132,3 +132,4 @@ cd frontend/web && npm ci && npm run dev
 
 - [Service-level LLD](docs/service-lld/service-level-lld.md): boundaries, ownership, datastores, events and open decisions for every service.
 - [Auth Service LLD](docs/service-lld/auth-service-lld.md): identity, tokens and sessions, OAuth, security controls.
+- [Accepted decisions](docs/decisions/accepted-decisions.md): decision log.

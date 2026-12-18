@@ -305,8 +305,8 @@ Client → Media `playback/` → Media checks that the asset belongs to an entit
 | SL-1 | Entitlement authority | (a) Each consumer calls Admission and Billing internal APIs on every check; (b) Billing owns an `entitlements` projection (consuming Admission events) and exposes one internal API, and consumers keep a short-TTL cache; (c) each consumer builds its own event-fed read model | **(b)**: one authoritative answer; cache TTL ≤ 60 s; consumers fail closed | Billing, Admission, Learning, Media, Classroom |
 | SL-2 | SaaS billing isolation | Same `billing_db` with a separate app vs a separate `billing_saas_db` alias | Separate alias inside Billing; the scaffold supports it through `DATABASE_ALIASES` | Billing |
 | SL-3 | Participant-event store | PostgreSQL table (partitioned) vs a dedicated time-series DB | PostgreSQL with monthly partitions until volume justifies otherwise | Classroom |
-| SL-4 | Browser token transport | HttpOnly refresh cookie plus in-memory access token vs bearer tokens in storage | HttpOnly cookie plus in-memory access token | Auth, frontend, gateway |
-| SL-5 | Service-to-service auth | Client-credentials JWT from Auth vs mTLS vs shared HMAC | Client-credentials JWT with audience per service; mTLS later at the infrastructure layer | All |
+| SL-4 | Browser token transport | HttpOnly refresh cookie plus in-memory access token vs bearer tokens in storage | **Accepted** (via AU-10): HttpOnly cookie plus in-memory access token | Auth, frontend, gateway |
+| SL-5 | Service-to-service auth | Client-credentials JWT from Auth vs mTLS vs shared HMAC | **Accepted** (via AU-9): client-credentials JWT with audience per service; mTLS later at the infrastructure layer | All |
 | SL-6 | Frontend server-state library | TanStack Query vs RTK Query | TanStack Query (not installed until confirmed) | Frontend |
 | SL-7 | App renames in §2.1 | Keep roadmap names vs renamed | Renamed (the collision is a real Django label conflict) | Auth, Classroom, Organization |
 

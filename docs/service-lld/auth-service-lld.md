@@ -1,12 +1,12 @@
 # Learnदूत — Auth Service LLD
 
-**Status:** Proposed — for review\
+**Status:** Decisions AU-1–AU-15 accepted 2026-12-18; ready for implementation\
 **Date:** 2026-12-18\
 **Owner service:** `auth-service`\
 **Parent:** [`service-level-lld.md`](service-level-lld.md) §3.2\
 **Baseline:** HLD §3.2, §4, §11; LLD Roadmap §4.2, §8
 
-Items marked **[Decision AU-n]** need confirmation before implementation. Physical DDL goes in `docs/database-design/auth-db.md`, the OpenAPI spec in `docs/api-contracts/openapi/auth.yaml`, and event schemas in `docs/event-contracts/schemas/auth.*`. This document is the source for all three.
+Items marked **[Decision AU-n]** refer to the accepted decisions in §14 (recorded in [`accepted-decisions.md`](../decisions/accepted-decisions.md)). Physical DDL goes in `docs/database-design/auth-db.md`, the OpenAPI spec in `docs/api-contracts/openapi/auth.yaml`, and event schemas in `docs/event-contracts/schemas/auth.*`. This document is the source for all three.
 
 ---
 
@@ -624,9 +624,9 @@ None. Auth is upstream of every other service.
 
 ---
 
-## 14. Decisions to confirm
+## 14. Decisions (accepted 2026-12-18)
 
-| ID | Decision | Recommendation |
+| ID | Decision | Accepted outcome |
 |---|---|---|
 | AU-1 | Add `full_name` and `status` (`active` / `suspended` / `deactivated`) to `User`, replacing `is_active` | Yes |
 | AU-2 | Platform admin flag on `User` (platform staff, not tenant roles) | `is_platform_admin` bool now; separate platform-roles table if more granularity is needed |
