@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView
 
 from apps.security.views import jwks
@@ -11,6 +11,7 @@ urlpatterns = [
     path("readyz", readiness, name="readyz"),
     path(f"{API_PREFIX}openapi/", SpectacularAPIView.as_view(), name="openapi-schema"),
     path(f"{API_PREFIX}.well-known/jwks.json", jwks, name="jwks"),
+    path(API_PREFIX, include("apps.accounts.urls")),
 ]
 
 handler404 = "common.exceptions.handler404"

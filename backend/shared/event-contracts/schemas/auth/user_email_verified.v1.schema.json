@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learndoot.local/schemas/events/auth/user_email_verified.v1.json",
+  "title": "auth.user_email_verified v1 — data",
+  "description": "User proved control of their email address.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "user_id"
+  ],
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learndoot.local/schemas/events/auth/user_registered.v1.json",
+  "title": "auth.user_registered v1 — data",
+  "description": "Account created (unverified for password sign-up).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "user_id",
+    "auth_method"
+  ],
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "auth_method": {
+      "enum": [
+        "password",
+        "google"
+      ]
+    }
+  }
+}

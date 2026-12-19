@@ -1,5 +1,6 @@
 Django==5.2.9
 argon2-cffi==25.1.0
+celery==5.5.3
 djangorestframework==3.16.1
 PyJWT[crypto]==2.10.1
 drf-spectacular==0.29.0

@@ -153,7 +153,7 @@ The refresh token value is opaque: 32 random bytes, base64url. It is **not** a J
 | `consumed_at` | Single use |
 | `created_at`, `requested_ip` | |
 
-Issuing a new token invalidates earlier unconsumed tokens of the same kind for that user. A reset token is also rejected if `password_changed_at > created_at`.
+Issuing a new token deletes earlier unconsumed tokens of the same kind for that user. Verification links put the token in the URL fragment (`/verify-email#token=…`), so it never reaches server logs or `Referer` headers; the SPA posts it to `verify-email/`. A reset token is also rejected if `password_changed_at > created_at`.
 
 ### 3.6 `SecurityEvent` (`security`)
 
@@ -297,6 +297,8 @@ Client → POST /auth/register/ {email, password, full_name}
 ```
 
 Sessions are **not** issued at registration. The user verifies first, then logs in [AU-11].
+
+Implementation notes: password policy is validated before the existence check, so a weak password gets the same 400 whether or not the email is taken. The existing-account path runs one dummy Argon2 hash to match the create path's cost. A concurrent duplicate signup (unique-index violation) is treated as an existing account.
 
 ### 5.2 Verify email
 
@@ -550,13 +552,17 @@ Lockout must not become a denial-of-service lever: a successful password reset a
 | Event | Routing key | `data` | Consumers |
 |---|---|---|---|
 | `auth.user_registered` v1 | `auth.user_registered` | `user_id`, `auth_method` | Notification |
-| `auth.email_verification_requested` v1 | … | `user_id`, `email`, `token_url` (single-use link) | Notification |
+| `auth.email_verification_requested` v1 | … | `user_id`, `email`, `token_url` (single-use link), `expires_at` | Notification |
 | `auth.user_email_verified` v1 | … | `user_id` | Organization (pending invitations) |
 | `auth.password_reset_requested` v1 | … | `user_id`, `email`, `token_url` | Notification |
 | `auth.password_changed` v1 | … | `user_id`, `reason` (`change` / `reset`) | Notification |
 | `auth.sessions_revoked` v1 | … | `user_id`, `scope` (`family` / `all`), `reason` | Notification (on `reuse_detected`) |
 | `auth.user_suspended` / `auth.user_reinstated` / `auth.user_deactivated` v1 | … | `user_id`, `reason` | Organization, Admission, Notification |
 | `auth.registration_attempt_existing_email` v1 | … | `user_id` | Notification |
+
+Data schemas: `backend/shared/event-contracts/schemas/auth/<name>.v1.schema.json`. Auth's tests validate every emitted event against the envelope and data schemas.
+
+**Relay:** `outbox.publish_pending` (Celery beat, every 1 s) publishes in creation order to the durable topic exchange `auth.events` with publisher confirms, persistent delivery, `message_id = event_id` and routing key = event type. Rows are claimed with `SELECT … FOR UPDATE SKIP LOCKED`. A failed publish stops the batch (to keep order) and retries with exponential backoff capped at 300 s. If the broker is down, business writes still commit and events stay pending.
 
 **Sensitive-data note:** the `token_url` in verification and reset events is a bearer secret. Options: (a) include it, restrict the queue to Notification only, and give it a short TTL; or (b) Notification calls Auth internally to fetch the link. **[Decision AU-15]**, with (a) recommended for simplicity together with strict broker ACLs. Envelope `tenant_id` is `null` for all Auth events.
 
@@ -618,6 +624,8 @@ None. Auth is upstream of every other service.
 ---
 
 ## 13. Implementation slices
+
+Done: 1, 2, 3 (throttles for `register/` and `verify-email/resend/` arrive with slice 7).
 
 1. `User` migration `0002` (`status`, `full_name`, `email_verified_at`, lockout fields, `token_version`, `is_platform_admin`), Argon2 hasher, error-body exception handler.
 2. Signing keys + JWKS + access-token minting and a shared validation snippet for other services.

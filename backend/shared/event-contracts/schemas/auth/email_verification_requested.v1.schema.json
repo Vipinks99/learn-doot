@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learndoot.local/schemas/events/auth/email_verification_requested.v1.json",
+  "title": "auth.email_verification_requested v1 — data",
+  "description": "Send a verification email. token_url is a single-use bearer secret (AU-15): restrict queue to Notification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "user_id",
+    "email",
+    "token_url",
+    "expires_at"
+  ],
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "email": {
+      "type": "string",
+      "format": "email"
+    },
+    "token_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "#token="
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

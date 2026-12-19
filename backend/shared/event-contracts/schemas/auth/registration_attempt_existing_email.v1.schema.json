@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learndoot.local/schemas/events/auth/registration_attempt_existing_email.v1.json",
+  "title": "auth.registration_attempt_existing_email v1 — data",
+  "description": "Someone tried to register with an email that already has an account.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "user_id"
+  ],
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    }
+  }
+}

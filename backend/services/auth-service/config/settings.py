@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "apps.auth_sessions",
     "apps.verification",
     "apps.security",
+    "apps.outbox",
 ]
 
 MIDDLEWARE = [
@@ -113,6 +114,25 @@ JWKS_MAX_AGE_SECONDS = env.int("JWKS_MAX_AGE_SECONDS", default=300)
 SIGNING_KEY_PROMOTE_AFTER_SECONDS = env.int("SIGNING_KEY_PROMOTE_AFTER_SECONDS", default=900)
 # Keep the previous key published for max access-token TTL + skew after rotation.
 SIGNING_KEY_RETIRE_AFTER_SECONDS = env.int("SIGNING_KEY_RETIRE_AFTER_SECONDS", default=1800)
+
+# Registration and email verification (Auth LLD §5.1-5.2; AU-7, AU-11).
+FRONTEND_ORIGIN = env("FRONTEND_ORIGIN", default="http://localhost:5173")
+EMAIL_VERIFICATION_TTL_SECONDS = env.int("EMAIL_VERIFICATION_TTL_SECONDS", default=86400)
+
+# Domain events: transactional outbox relayed to RabbitMQ (Auth LLD §3.9, §9.1).
+RABBITMQ_URL = env("RABBITMQ_URL", default="amqp://guest:guest@localhost:5672//")
+OUTBOX_EXCHANGE = env("OUTBOX_EXCHANGE", default="auth.events")
+
+# Celery: service-local background jobs (Auth LLD §10).
+CELERY_BROKER_URL = env("CELERY_BROKER_URL", default=RABBITMQ_URL)
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_TASK_ACKS_LATE = True
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_TIMEZONE = "UTC"
+CELERY_BEAT_SCHEDULE = {
+    "outbox-publish-pending": {"task": "outbox.publish_pending", "schedule": 1.0},
+    "verification-purge-tokens": {"task": "verification.purge_tokens", "schedule": 86400.0},
+}
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "Learnदूत Auth Service API",
