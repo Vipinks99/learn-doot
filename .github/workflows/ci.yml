@@ -13,6 +13,16 @@ permissions:
   contents: read
 
 jobs:
+  shared-sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Shared module copies are up to date
+        run: python backend/shared/development-tools/sync_shared.py --check
+
   backend:
     name: backend (${{ matrix.service }})
     runs-on: ubuntu-24.04

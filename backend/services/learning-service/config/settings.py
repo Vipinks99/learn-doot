@@ -64,18 +64,29 @@ USE_I18N = True
 USE_TZ = True
 
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": [],
+    "DEFAULT_AUTHENTICATION_CLASSES": ["common.jwt_auth.JWTAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "UNAUTHENTICATED_USER": None,
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
+# Access-token validation (common.jwt_auth; Auth LLD §4.1).
+JWT_ISSUER = env("JWT_ISSUER", default="learndoot-auth")
+JWT_AUDIENCE = env("JWT_AUDIENCE", default="learndoot-api")
+JWT_LEEWAY_SECONDS = env.int("JWT_LEEWAY_SECONDS", default=30)
+AUTH_JWKS_URL = env(
+    "AUTH_JWKS_URL", default="http://auth-service:8000/api/v1/auth/.well-known/jwks.json"
+)
+JWKS_CACHE_SECONDS = env.int("JWKS_CACHE_SECONDS", default=600)
+JWT_KEY_RESOLVER = env("JWT_KEY_RESOLVER", default="")
+
 SPECTACULAR_SETTINGS = {
     "TITLE": "Learnदूत Learning Service API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
+    "SERVE_AUTHENTICATION": [],
 }
 
 LOGGING = {

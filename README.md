@@ -112,6 +112,16 @@ Each service exposes:
 
 `common.db_router.AppLabelRouter` sends reads, writes and migrations for each app to its alias, and refuses relations across aliases. A datastore always belongs to exactly one service. A new engine type (search, time-series, document) needs an accepted decision first.
 
+## Shared code across services
+
+Services build standalone, so shared modules are copied rather than imported. Edit the canonical file under `backend/shared/` (for example `auth-client/jwt_auth.py`, which validates access tokens), then run:
+
+```bash
+python backend/shared/development-tools/sync_shared.py
+```
+
+CI fails if any service's copy is out of date.
+
 ## Frontend
 
 ```bash

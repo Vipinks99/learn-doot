@@ -18,6 +18,8 @@ x-django-env: &django-env
   DJANGO_DEBUG: "true"
   DJANGO_ALLOWED_HOSTS: "*"
   LOG_LEVEL: INFO
+  JWT_ISSUER: http://localhost:8080/api/v1/auth
+  AUTH_JWKS_URL: http://auth-service:8000/api/v1/auth/.well-known/jwks.json
 
 services:
   postgres:
@@ -67,11 +69,18 @@ services:
   auth-service:
     <<: *django-service
     build: ./backend/services/auth-service
+    # Local dev: apply migrations and ensure an active signing key before serving.
+    command: >-
+      sh -c "python manage.py migrate --noinput
+      && python manage.py rotate_signing_key bootstrap
+      && python manage.py runserver 0.0.0.0:8000"
     environment:
       <<: *django-env
       DATABASE_URL: postgres://auth_service:${SERVICE_DB_PASSWORD:-dev}@postgres:5432/auth_db
+      JWT_KEY_DIR: /var/lib/learndoot/keys
     volumes:
       - ./backend/services/auth-service:/app
+      - auth-signing-keys:/var/lib/learndoot/keys
 
   organization-service:
     <<: *django-service
@@ -187,4 +196,5 @@ services:
 
 volumes:
   postgres-data:
+  auth-signing-keys:
   web-node-modules:

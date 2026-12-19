@@ -88,18 +88,38 @@ USE_I18N = True
 USE_TZ = True
 
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": [],
+    "DEFAULT_AUTHENTICATION_CLASSES": ["common.jwt_auth.JWTAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "common.exceptions.api_exception_handler",
 }
 
+# Access-token validation (common.jwt_auth; Auth LLD §4.1).
+JWT_ISSUER = env("JWT_ISSUER", default="learndoot-auth")
+JWT_AUDIENCE = env("JWT_AUDIENCE", default="learndoot-api")
+JWT_LEEWAY_SECONDS = env.int("JWT_LEEWAY_SECONDS", default=30)
+AUTH_JWKS_URL = env(
+    "AUTH_JWKS_URL", default="http://auth-service:8000/api/v1/auth/.well-known/jwks.json"
+)
+JWKS_CACHE_SECONDS = env.int("JWKS_CACHE_SECONDS", default=600)
+JWT_KEY_RESOLVER = "apps.security.keys.DatabaseKeyResolver"
+
+# Access-token issuance and signing-key rotation (Auth LLD §4.1, §4.4; AU-4, AU-8).
+ACCESS_TOKEN_TTL_SECONDS = env.int("ACCESS_TOKEN_TTL_SECONDS", default=600)
+JWT_KEY_DIR = env("JWT_KEY_DIR", default=str(BASE_DIR / "var" / "keys"))
+JWKS_MAX_AGE_SECONDS = env.int("JWKS_MAX_AGE_SECONDS", default=300)
+# Consumers cache JWKS for up to JWKS_CACHE_SECONDS; wait that long + 5 min before promoting.
+SIGNING_KEY_PROMOTE_AFTER_SECONDS = env.int("SIGNING_KEY_PROMOTE_AFTER_SECONDS", default=900)
+# Keep the previous key published for max access-token TTL + skew after rotation.
+SIGNING_KEY_RETIRE_AFTER_SECONDS = env.int("SIGNING_KEY_RETIRE_AFTER_SECONDS", default=1800)
+
 SPECTACULAR_SETTINGS = {
     "TITLE": "Learnदूत Auth Service API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
+    "SERVE_AUTHENTICATION": [],
 }
 
 LOGGING = {

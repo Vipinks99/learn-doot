@@ -24,11 +24,10 @@ def test_validation_error(client):
     assert "email" in error["details"]
 
 
-def test_permission_denied(client):
-    # No authentication classes are configured until JWT auth lands (slice 2).
+def test_not_authenticated(client):
     response = client.get("/protected", HTTP_X_REQUEST_ID=RID)
-    assert response.status_code == 403
-    assert _error(response)["code"] == "permission_denied"
+    assert response.status_code == 401
+    assert _error(response)["code"] == "not_authenticated"
 
 
 def test_service_error(client):

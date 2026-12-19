@@ -20,7 +20,10 @@ RUN pip install -r requirements/base.txt
 
 COPY . .
 
-RUN useradd --create-home --uid 10001 app
+RUN useradd --create-home --uid 10001 app \
+    && mkdir -p /var/lib/learndoot/keys \
+    && chown app:app /var/lib/learndoot/keys \
+    && chmod 700 /var/lib/learndoot/keys
 USER app
 
 EXPOSE 8000

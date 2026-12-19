@@ -178,9 +178,11 @@ Append-only audit log. Rows are never updated.
 | `kid` | varchar(64), PK |
 | `algorithm` | `EdDSA` (Ed25519) [AU-8] |
 | `public_jwk` | JSONB |
-| `private_key_ref` | Reference to the secret manager or env var name; private key material is **not** stored in the DB |
-| `status` | `next` \| `active` \| `retiring` \| `retired` |
-| `activated_at`, `retire_after` | |
+| `private_key_ref` | `env:VAR_NAME` (secret injected as env) or `file:/path/key.pem` (mounted secret, mode 0600); enforced by a CHECK constraint. Private key material is **not** stored in the DB |
+| `status` | `next` \| `active` \| `retiring` \| `retired`; at most one `next` and one `active` (partial unique indexes) |
+| `created_at`, `activated_at`, `retire_after`, `retired_at` | |
+
+`kid` is the RFC 7638 JWK thumbprint of the public key.
 
 ### 3.8 `ServiceClient` (`security`) — [Decision AU-9]
 
@@ -270,7 +272,9 @@ OAuth2 client-credentials flow: `POST /internal/v1/auth/service-token/` with `cl
 2. After ≥ JWKS cache TTL + 5 min, promote it to `active` and move the old key to `retiring` (still published).
 3. After the max access-token TTL + clock skew (e.g. 30 min), move the old key to `retired` and remove it from JWKS.
 
-Scheduled every 90 days, and on demand in an incident. A management command `rotate_signing_key` implements the steps.
+Scheduled every 90 days, and on demand in an incident. The management command `rotate_signing_key` implements the steps: `generate` (step 1), `promote` (step 2; refuses before `SIGNING_KEY_PROMOTE_AFTER_SECONDS` unless `--force`), `retire` (step 3), plus `bootstrap` (first deploy or local dev: create and activate immediately) and `list`.
+
+**Consumer validation:** every service uses `common/jwt_auth.py`, generated from `backend/shared/auth-client/jwt_auth.py` by `sync_shared.py` and checked in CI. It accepts only EdDSA, requires `kid`, and checks `iss`, `aud`, `exp`, `nbf` (30 s leeway), required claims and `typ=access`. JWKS is cached up to `JWKS_CACHE_SECONDS`, and an unknown `kid` triggers at most one refetch per 30 s. On fetch failure it keeps serving cached keys, and with no cached keys it fails closed. Auth validates its own tokens against its database instead of over HTTP.
 
 ---
 
@@ -523,7 +527,10 @@ Lockout must not become a denial-of-service lever: a successful password reset a
 | `RABBITMQ_URL` | Outbox publisher |
 | `JWT_ISSUER` | `iss` claim |
 | `JWT_AUDIENCE_PUBLIC` | `learndoot-api` |
-| `JWT_ACTIVE_KID` + `JWT_PRIVATE_KEY_<KID>` | Signing key (PEM) from the secret manager |
+| `JWT_KEY_DIR` | Where `rotate_signing_key generate` writes new private PEMs. The active key is chosen by DB status; its PEM is read via `private_key_ref` (`env:` or `file:`) |
+| `SIGNING_KEY_PROMOTE_AFTER_SECONDS` / `SIGNING_KEY_RETIRE_AFTER_SECONDS` | Rotation timing: 900 / 1800 |
+| `JWKS_MAX_AGE_SECONDS` | JWKS `Cache-Control` max-age: 300 |
+| `AUTH_JWKS_URL`, `JWKS_CACHE_SECONDS`, `JWT_AUDIENCE`, `JWT_LEEWAY_SECONDS` | Consumer-side validation settings (all services) |
 | `ACCESS_TOKEN_TTL_SECONDS` | 600 |
 | `REFRESH_IDLE_TTL_DAYS` / `REFRESH_ABSOLUTE_TTL_DAYS` | 14 / 60 |
 | `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET` | Server only |

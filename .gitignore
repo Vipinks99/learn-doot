@@ -23,3 +23,6 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+
+# Local signing keys (auth-service dev)
+backend/services/auth-service/var/
