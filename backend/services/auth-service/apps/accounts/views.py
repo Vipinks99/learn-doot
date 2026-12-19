@@ -4,15 +4,12 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from common.http import client_ip
+
 from . import services
 from .serializers import RegisterSerializer, ResendVerificationSerializer, VerifyEmailSerializer
 
 ACCEPTED_BODY = {"detail": "verification_email_sent"}
-
-
-def client_ip(request) -> str | None:
-    # Gateway-forwarded client IPs are adopted once trusted-proxy handling lands (slice 7).
-    return request.META.get("REMOTE_ADDR") or None
 
 
 class PublicAPIView(APIView):

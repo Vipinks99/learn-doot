@@ -139,3 +139,65 @@ def resend_verification(*, email: str, ip: str | None = None) -> None:
         )
         if user is not None:
             _issue_verification(user, ip=ip)
+
+
+# --- Login (LLD §5.3) -----------------------------------------------------------
+
+
+def _lockout_duration(failed_count: int) -> timedelta | None:
+    """10 failures lock 15 min; each further 10 doubles it, capped at 24 h (AU-7)."""
+    threshold = settings.LOGIN_LOCKOUT_THRESHOLD
+    if failed_count < threshold or failed_count % threshold:
+        return None
+    step = failed_count // threshold - 1
+    seconds = min(settings.LOGIN_LOCKOUT_BASE_SECONDS * 2**step, settings.LOGIN_LOCKOUT_MAX_SECONDS)
+    return timedelta(seconds=seconds)
+
+
+def _invalid_credentials() -> ServiceError:
+    return ServiceError("invalid_credentials", "Email or password is incorrect.", status_code=401)
+
+
+def authenticate_password(*, email: str, password: str):
+    """Return the user for valid credentials, or raise a ServiceError.
+
+    Unknown email and wrong password are indistinguishable (code, message, hashing cost).
+    The account's state is only revealed after a correct password.
+    """
+    user = User.objects.filter(email__iexact=User.objects.normalize_email(email)).first()
+    if user is None:
+        make_password(password)  # timing parity with a real check
+        raise _invalid_credentials()
+
+    now = timezone.now()
+    if user.locked_until and user.locked_until > now:
+        retry_after = int((user.locked_until - now).total_seconds()) + 1
+        raise ServiceError(
+            "account_locked",
+            "Too many failed attempts. Try again later.",
+            status_code=423,
+            details={"retry_after_seconds": retry_after},
+        )
+
+    if not user.check_password(password):  # also upgrades an outdated hash on success
+        with transaction.atomic():
+            locked = User.objects.select_for_update().get(pk=user.pk)
+            locked.failed_login_count += 1
+            duration = _lockout_duration(locked.failed_login_count)
+            if duration:
+                locked.locked_until = now + duration
+            locked.save(update_fields=["failed_login_count", "locked_until", "updated_at"])
+        raise _invalid_credentials()
+
+    if user.status != UserStatus.ACTIVE:
+        raise ServiceError("account_inactive", "This account is not active.", status_code=403)
+    if not user.email_verified:
+        raise ServiceError(
+            "email_not_verified", "Verify your email address to sign in.", status_code=403
+        )
+
+    user.failed_login_count = 0
+    user.locked_until = None
+    user.last_login = now
+    user.save(update_fields=["failed_login_count", "locked_until", "last_login", "updated_at"])
+    return user

@@ -12,6 +12,7 @@ urlpatterns = [
     path(f"{API_PREFIX}openapi/", SpectacularAPIView.as_view(), name="openapi-schema"),
     path(f"{API_PREFIX}.well-known/jwks.json", jwks, name="jwks"),
     path(API_PREFIX, include("apps.accounts.urls")),
+    path(API_PREFIX, include("apps.auth_sessions.urls")),
 ]
 
 handler404 = "common.exceptions.handler404"

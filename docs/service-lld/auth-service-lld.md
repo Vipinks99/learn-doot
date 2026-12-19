@@ -363,6 +363,13 @@ POST /auth/token/refresh/   (cookie ld_rt, header X-Requested-With)
 7. Mint access token → 200 + new cookie
 ```
 
+Implementation notes (slice 4):
+- **Grace:** only token hashes are stored, so the child's token cannot be returned. Within the grace window, while the child is still `active`, the live child is rotated and a new token is returned instead.
+- **Reuse** means a `rotated` token presented outside the grace window. A `revoked` or `expired` token is plain `session_invalid` with no event, so a stale tab after logout does not raise a reuse alarm.
+- **Lockout** is not checked on refresh. Failed password guesses must not end existing sessions, which would make lockout a denial-of-service lever.
+- Revocation and expiry commit before the 401 is returned. `sessions_revoked` is emitted only when at least one active row was revoked; its data includes `family_ids`.
+- One active row per family is enforced by a partial unique index.
+
 ### 5.6 Logout
 
 - `POST /auth/logout/`: revoke the family of the presented cookie, clear the cookie, return 204. Idempotent.
@@ -625,7 +632,7 @@ None. Auth is upstream of every other service.
 
 ## 13. Implementation slices
 
-Done: 1, 2, 3 (throttles for `register/` and `verify-email/resend/` arrive with slice 7).
+Done: 1, 2, 3, 4 (request-rate throttles arrive with slice 7; the DB-backed login lockout shipped with slice 4).
 
 1. `User` migration `0002` (`status`, `full_name`, `email_verified_at`, lockout fields, `token_version`, `is_platform_admin`), Argon2 hasher, error-body exception handler.
 2. Signing keys + JWKS + access-token minting and a shared validation snippet for other services.

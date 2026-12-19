@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learndoot.local/schemas/events/auth/sessions_revoked.v1.json",
+  "title": "auth.sessions_revoked v1 \u2014 data",
+  "description": "Refresh session families were revoked. scope=all for logout-all (access tokens' ver is bumped too).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "user_id",
+    "scope",
+    "reason",
+    "family_ids"
+  ],
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "scope": {
+      "enum": [
+        "family",
+        "all"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "logout",
+        "logout_all",
+        "reuse_detected",
+        "password_changed",
+        "password_reset",
+        "account_suspended",
+        "admin"
+      ]
+    },
+    "family_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  }
+}

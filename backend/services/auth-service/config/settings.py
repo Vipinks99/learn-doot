@@ -119,6 +119,24 @@ SIGNING_KEY_RETIRE_AFTER_SECONDS = env.int("SIGNING_KEY_RETIRE_AFTER_SECONDS", d
 FRONTEND_ORIGIN = env("FRONTEND_ORIGIN", default="http://localhost:5173")
 EMAIL_VERIFICATION_TTL_SECONDS = env.int("EMAIL_VERIFICATION_TTL_SECONDS", default=86400)
 
+# Login lockout (LLD §7.2, AU-7). Request-rate throttles arrive with slice 7.
+LOGIN_LOCKOUT_THRESHOLD = env.int("LOGIN_LOCKOUT_THRESHOLD", default=10)
+LOGIN_LOCKOUT_BASE_SECONDS = env.int("LOGIN_LOCKOUT_BASE_SECONDS", default=900)
+LOGIN_LOCKOUT_MAX_SECONDS = env.int("LOGIN_LOCKOUT_MAX_SECONDS", default=86400)
+
+# Refresh sessions and cookie (LLD §3.4, §4.2; AU-4, AU-10).
+REFRESH_IDLE_TTL_SECONDS = env.int("REFRESH_IDLE_TTL_SECONDS", default=14 * 86400)
+REFRESH_ABSOLUTE_TTL_SECONDS = env.int("REFRESH_ABSOLUTE_TTL_SECONDS", default=60 * 86400)
+REFRESH_REUSE_GRACE_SECONDS = env.int("REFRESH_REUSE_GRACE_SECONDS", default=20)
+AUTH_COOKIE_NAME = "ld_rt"
+AUTH_COOKIE_PATH = "/api/v1/auth/"
+AUTH_COOKIE_DOMAIN = env("AUTH_COOKIE_DOMAIN", default=None)
+AUTH_COOKIE_SECURE = env.bool("AUTH_COOKIE_SECURE", default=True)
+AUTH_CSRF_HEADER_VALUE = "learndoot-web"
+AUTH_ALLOWED_ORIGINS = [
+    o.rstrip("/") for o in env.list("AUTH_ALLOWED_ORIGINS", default=[FRONTEND_ORIGIN])
+]
+
 # Domain events: transactional outbox relayed to RabbitMQ (Auth LLD §3.9, §9.1).
 RABBITMQ_URL = env("RABBITMQ_URL", default="amqp://guest:guest@localhost:5672//")
 OUTBOX_EXCHANGE = env("OUTBOX_EXCHANGE", default="auth.events")
@@ -132,6 +150,7 @@ CELERY_TIMEZONE = "UTC"
 CELERY_BEAT_SCHEDULE = {
     "outbox-publish-pending": {"task": "outbox.publish_pending", "schedule": 1.0},
     "verification-purge-tokens": {"task": "verification.purge_tokens", "schedule": 86400.0},
+    "auth-sessions-expire": {"task": "auth_sessions.expire_sessions", "schedule": 3600.0},
 }
 
 SPECTACULAR_SETTINGS = {
