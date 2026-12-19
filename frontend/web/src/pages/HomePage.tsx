@@ -1,32 +1,20 @@
-import { Button, Card, CardActions, CardContent, Grid2 as Grid, Stack, Typography } from '@mui/material';
-import { Link as RouterLink } from 'react-router-dom';
 import { AREAS } from '@/app/areas';
+import { AreaCard } from '@/design-system';
 
 export function HomePage() {
   return (
-    <Stack spacing={4}>
-      <Typography variant="h4" component="h1" fontWeight={700}>
-        Discover coaching institutes and educators
-      </Typography>
-      <Grid container spacing={2}>
+    <>
+      <div className="app-hero">
+        <h1 className="app-hero__title">Discover coaching institutes and educators</h1>
+        <p className="app-hero__desc">
+          Learn online, offline or both. Find a program near you or anywhere in the world.
+        </p>
+      </div>
+      <div className="app-grid">
         {AREAS.map((area) => (
-          <Grid key={area.key} size={{ xs: 12, sm: 6, md: 3 }}>
-            <Card variant="outlined" sx={{ height: '100%' }}>
-              <CardContent>
-                <Typography variant="h6">{area.label}</Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {area.description}
-                </Typography>
-              </CardContent>
-              <CardActions>
-                <Button component={RouterLink} to={area.basePath} size="small">
-                  Open
-                </Button>
-              </CardActions>
-            </Card>
-          </Grid>
+          <AreaCard key={area.key} label={area.label} description={area.description} to={area.basePath} />
         ))}
-      </Grid>
-    </Stack>
+      </div>
+    </>
   );
 }

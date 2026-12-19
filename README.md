@@ -128,7 +128,18 @@ CI fails if any service's copy is out of date.
 cd frontend/web && npm ci && npm run dev
 ```
 
-`VITE_PROXY_TARGET` (default `http://localhost:8080`) points the dev proxy at the gateway. `npm run typecheck` and `npm run build` run in CI.
+`VITE_PROXY_TARGET` (default `http://localhost:8080`) points the dev proxy at the gateway.
+
+**Design system.** UI components come from the Learnदूत design system, vendored under `src/design-system/`:
+
+- `tokens.json`: the design-system tokens. `npm run tokens` regenerates `tokens.css` from it, and `npm run tokens:check` runs in CI.
+- `components.css`: the published component stylesheet, unmodified. App layout and phone-width rules live in `src/styles/app.css`.
+- `components/*.tsx`: typed React ports of the published components, with the same markup and class names.
+- `src/theme/theme.ts`: maps the same tokens into MUI. Bhagwa is a fill, never text: buttons use black text on `#ff6a00`, and orange text uses the darker `action-text` token.
+
+**Auth.** The access token lives in memory only, and the refresh token is an HttpOnly cookie. On load the app calls `token/refresh/` to restore the session. Refreshes are single-flight, because a second concurrent refresh would look like token reuse. Pages: sign in, register, verify email (token read from the URL fragment), sessions.
+
+Checks (CI): `npm run tokens:check`, `npm run typecheck`, `npm test` (Vitest), `npm run build`.
 
 ## Engineering rules
 

@@ -1,15 +1,17 @@
-import { Button, Stack, Typography } from '@mui/material';
-import { Link as RouterLink } from 'react-router-dom';
+import { AppShell, ButtonLink, EmptyState } from '@/design-system';
 
 export function NotFoundPage() {
   return (
-    <Stack spacing={2} alignItems="center" sx={{ py: 10 }}>
-      <Typography variant="h4" component="h1">
-        Page not found
-      </Typography>
-      <Button component={RouterLink} to="/" variant="contained">
-        Go home
-      </Button>
-    </Stack>
+    <AppShell>
+      <EmptyState
+        title="Page not found"
+        description="The address may be mistyped, or the page has moved."
+        action={
+          <ButtonLink to="/" size="sm">
+            Go home
+          </ButtonLink>
+        }
+      />
+    </AppShell>
   );
 }

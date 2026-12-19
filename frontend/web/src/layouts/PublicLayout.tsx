@@ -1,23 +1,22 @@
-import { AppBar, Box, Button, Container, Toolbar } from '@mui/material';
-import { Link as RouterLink, Outlet } from 'react-router-dom';
-import { Wordmark } from '@/layouts/Wordmark';
+import { Outlet } from 'react-router-dom';
+import { useAuth } from '@/auth/AuthProvider';
+import { AppShell, ButtonLink } from '@/design-system';
 
 export function PublicLayout() {
+  const { state } = useAuth();
+  const action =
+    state.status === 'authenticated' ? (
+      <ButtonLink to="/student" variant="outline" size="sm">
+        Open dashboard
+      </ButtonLink>
+    ) : (
+      <ButtonLink to="/login" size="sm">
+        Sign in
+      </ButtonLink>
+    );
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <AppBar position="static" sx={{ borderBottom: 1, borderColor: 'divider' }}>
-        <Toolbar>
-          <Box component={RouterLink} to="/" sx={{ textDecoration: 'none', flexGrow: 1 }}>
-            <Wordmark />
-          </Box>
-          <Button component={RouterLink} to="/login" variant="contained">
-            Sign in
-          </Button>
-        </Toolbar>
-      </AppBar>
-      <Container component="main" sx={{ py: 4, flexGrow: 1 }}>
-        <Outlet />
-      </Container>
-    </Box>
+    <AppShell action={state.status === 'loading' ? undefined : action}>
+      <Outlet />
+    </AppShell>
   );
 }
